@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kuis Benar atau Salah</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+</head>
+<body>
+<main class="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-4 p-4 pb-24 sm:p-6 sm:pb-24">
+  <header class="flex items-start justify-between gap-3">
+    <div>
+      <h1 class="fd text-3xl">Kuis Benar atau Salah</h1>
+      <p class="mu mt-1">Tekan ceklis jika pernyataan benar, silang jika salah, atau Pass untuk ganti soal.</p>
+    </div>
+    <div class="flex shrink-0 flex-wrap items-center justify-end gap-2">
+      <button id="mute" type="button" aria-label="Suara" aria-pressed="true" class="btn2 hidden">🔊</button>
+      <button id="open" class="btn2">+ Tambah soal</button>
+      <a href="index.html" class="btn2">Ganti tim</a>
+    </div>
+  </header>
+
+  <p id="note" class="err hidden rounded-xl p-3 text-center text-sm font-medium" role="status"></p>
+
+  <section class="card sticker rounded-3xl p-4 sm:p-5" aria-label="Waktu tim">
+    <div class="flex items-center justify-between gap-3">
+      <div class="min-w-0">
+        <p id="tName" class="truncate text-xl font-bold sm:text-2xl">…</p>
+        <p id="tSub" class="mu text-sm"></p>
+      </div>
+      <div class="shrink-0 text-right">
+        <p class="mu text-sm">Waktu tim</p>
+        <p id="tTime" role="timer" aria-label="Sisa waktu tim" class="text-4xl font-bold tabular-nums sm:text-5xl">00:00</p>
+      </div>
+    </div>
+    <div class="mt-3 h-2 w-full overflow-hidden rounded-full" style="background:var(--bd)"><div id="tBar" class="h-full rounded-full bg-emerald-500" style="width:100%"></div></div>
+  </section>
+
+  <div class="flex flex-wrap gap-2 text-sm font-medium">
+    <span class="pill">✓ <b id="sDone">0</b> soal terjawab</span>
+    <span class="pill"><b id="sLeft">0</b> soal tersisa</span>
+  </div>
+
+  <section id="wait" class="card sticker flex flex-col items-center justify-center gap-3 rounded-3xl p-8 text-center">
+    <div class="text-6xl" aria-hidden="true">⏳</div>
+    <h2 id="wT" class="text-xl font-bold">Memuat kuis…</h2>
+    <p id="wP" class="mu max-w-sm"></p>
+  </section>
+
+  <section id="ready" class="card sticker hidden flex flex-col items-center justify-center gap-3 rounded-3xl p-8 text-center">
+    <div class="bob text-6xl" aria-hidden="true">🚦</div>
+    <h2 id="rT" class="fd text-3xl"></h2>
+    <p id="rP" class="mu max-w-md"></p>
+    <p id="rPrev" class="stage hidden max-w-md rounded-xl px-4 py-2 text-sm font-medium"></p>
+    <button id="startBtn" class="btn-go mt-2 px-8 py-4 text-xl"></button>
+  </section>
+
+  <section id="play" class="card sticker relative hidden rounded-3xl p-4 sm:p-6">
+    <p id="chip" class="err pointer-events-none absolute right-4 top-3 z-10 hidden rounded-full px-3 py-1 text-sm font-semibold" role="status"></p>
+    <div class="grid gap-5 md:grid-cols-2 md:items-center md:gap-8">
+      <div id="pic" class="stage flex min-h-48 items-center justify-center rounded-2xl p-2 text-8xl md:text-9xl"></div>
+      <div class="flex flex-col gap-4">
+        <p id="txt" class="text-xl font-semibold sm:text-2xl md:text-3xl"></p>
+        <div class="flex items-center gap-3" role="timer" aria-label="Waktu soal">
+          <span class="mu text-sm">⏱ Waktu soal</span>
+          <span id="qtime" class="stage rounded-xl px-3 py-1 text-3xl font-bold tabular-nums">00:00.0</span>
+        </div>
+        <div id="acts" class="grid gap-3">
+          <div class="grid grid-cols-2 gap-3">
+            <button id="bT" aria-label="Benar" class="grid h-20 place-items-center rounded-2xl bg-green-600 text-white shadow-md transition hover:bg-green-500 active:scale-95 disabled:opacity-50 sm:h-24">
+              <svg viewBox="0 0 24 24" class="h-10 w-10" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </button>
+            <button id="bF" aria-label="Salah" class="grid h-20 place-items-center rounded-2xl bg-red-600 text-white shadow-md transition hover:bg-red-500 active:scale-95 disabled:opacity-50 sm:h-24">
+              <svg viewBox="0 0 24 24" class="h-10 w-10" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+          <button id="pass" class="btn2 w-full py-3 text-base disabled:opacity-50">⏭ Pass: ganti soal</button>
+        </div>
+        <div id="flash" class="hidden rounded-2xl p-4" role="status">
+          <p id="fT" class="text-xl font-bold"></p>
+          <p id="fX" class="mt-1 hidden text-sm"></p>
+          <button id="fNext" class="btn-go mt-3 w-full py-2 text-lg">Lanjut</button>
+        </div>
+        <button id="endTurn" class="mu self-start text-sm underline">Akhiri giliran</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="end" class="card sticker hidden flex flex-col items-center justify-center gap-3 rounded-3xl p-8 text-center">
+    <div class="bob text-7xl" aria-hidden="true">🏆</div>
+    <h2 class="fd text-3xl">Kuis selesai!</h2>
+    <p id="endTxt" class="mu max-w-sm"></p>
+    <div class="mt-2 flex flex-wrap justify-center gap-2">
+      <button id="podiumBtn" class="btn2 px-5 py-3">🏆 Lihat podium</button>
+      <button id="again" class="btn-go px-6 py-3 text-lg">Main lagi (reset leaderboard)</button>
+    </div>
+  </section>
+
+</main>
+
+<button id="lbBtn" type="button" aria-label="Buka leaderboard" class="fixed bottom-4 right-4 z-30 grid h-14 w-14 place-items-center rounded-full bg-indigo-600 text-2xl text-white shadow-lg transition hover:bg-indigo-500 active:scale-95" style="margin-bottom:env(safe-area-inset-bottom);margin-right:env(safe-area-inset-right)">🏆</button>
+
+<div id="ovt" class="hidden" role="alert" aria-live="assertive"></div>
+
+<dialog id="lb" aria-labelledby="lbT" class="pop card m-auto w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-3xl p-0 shadow-2xl backdrop:bg-black/60">
+  <div class="relative max-h-[90vh] overflow-y-auto p-5 sm:p-6">
+    <div id="confetti" class="confetti pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true"></div>
+    <div class="relative flex items-center justify-between gap-2">
+      <h2 id="lbT" class="text-xl font-bold">🏆 Leaderboard</h2>
+      <button id="lbClose" type="button" class="btn2" aria-label="Tutup leaderboard">✕</button>
+    </div>
+    <p id="lbSub" class="mu relative mt-1 text-sm"></p>
+    <div id="podium" class="relative mt-5 hidden" aria-hidden="true">
+      <div id="pods" class="flex items-end justify-center gap-2 sm:gap-3"></div>
+      <div class="h-2 rounded-b-xl" style="background:var(--bd)"></div>
+    </div>
+    <div class="mu relative mt-4 grid grid-cols-[2rem_1fr_auto] gap-2 px-2 text-sm font-medium" aria-hidden="true">
+      <span>#</span><span>Tim</span><span class="text-right">Poin</span>
+    </div>
+    <ol id="board" class="relative mt-1 grid gap-1"></ol>
+    <div class="relative mt-5 flex flex-wrap justify-end gap-2">
+      <button id="lbReset" type="button" class="btn2">Reset leaderboard</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="manage" aria-labelledby="mh" class="card m-auto w-[calc(100%-1.5rem)] max-w-lg rounded-3xl p-0 shadow-2xl backdrop:bg-black/60">
+  <div class="flex max-h-[88dvh] flex-col">
+    <div class="flex items-center justify-between p-5 pb-3">
+      <h2 id="mh" class="text-xl font-bold">Tambah soal sendiri</h2>
+      <button id="closeM" aria-label="Tutup" class="btn2">✕</button>
+    </div>
+    <div class="overflow-y-auto px-5 pb-5">
+      <form id="form" class="grid gap-4">
+        <div>
+          <label class="lbl" for="file">Gambar soal</label>
+          <input id="file" type="file" accept="image/*" class="inp w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-600 file:px-3 file:py-1.5 file:text-white">
+          <input id="url" type="url" placeholder="atau tempel alamat gambar (https://...)" class="inp mt-2 w-full">
+          <input id="emoji" maxlength="8" placeholder="atau ketik emoji, misalnya 🐘" class="inp mt-2 w-full">
+          <div class="mt-2 flex items-center gap-3">
+            <div id="prev" class="stage hidden h-20 w-20 place-items-center overflow-hidden rounded-2xl text-5xl"></div>
+            <button type="button" id="clr" class="btn2 hidden">Hapus gambar</button>
+          </div>
+        </div>
+        <div>
+          <label class="lbl" for="stmt">Pernyataan</label>
+          <textarea id="stmt" rows="2" maxlength="200" required placeholder="Contoh: Hewan di gambar ini adalah gajah." class="inp w-full"></textarea>
+        </div>
+        <fieldset>
+          <legend class="lbl">Jawaban yang benar</legend>
+          <div class="grid grid-cols-2 gap-3">
+            <label><input type="radio" name="ans" value="1" checked class="peer sr-only"><span class="card block cursor-pointer rounded-xl py-2 text-center font-semibold peer-checked:border-green-600 peer-checked:bg-green-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500">✓ Benar</span></label>
+            <label><input type="radio" name="ans" value="0" class="peer sr-only"><span class="card block cursor-pointer rounded-xl py-2 text-center font-semibold peer-checked:border-red-600 peer-checked:bg-red-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500">✗ Salah</span></label>
+          </div>
+        </fieldset>
+        <div>
+          <label class="lbl" for="fx">Penjelasan (muncul setelah soal dijawab)</label>
+          <textarea id="fx" rows="2" maxlength="250" placeholder="Contoh: Gajah adalah hewan darat terbesar." class="inp w-full"></textarea>
+        </div>
+        <button class="rounded-2xl bg-indigo-600 py-3 font-semibold text-white hover:bg-indigo-500 active:scale-95">Simpan soal</button>
+        <p id="fmsg" class="hidden" role="status"></p>
+      </form>
+
+      <div class="mt-6 flex items-center justify-between gap-2">
+        <h3 class="font-semibold">Soal buatanmu (<span id="cnt">0</span>)</h3>
+        <div class="flex gap-2">
+          <button type="button" id="bExport" class="btn2">Ekspor</button>
+          <input id="bImport" type="file" accept="application/json,.json" class="peer sr-only">
+          <label for="bImport" class="btn2 peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-500">Impor</label>
+        </div>
+      </div>
+      <ul id="list" class="mt-3 grid gap-2"></ul>
+    </div>
+  </div>
+</dialog>
+
+<script src="/config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

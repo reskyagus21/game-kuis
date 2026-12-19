@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Uji suara kuis</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+</head>
+<body>
+<main class="mx-auto grid w-full max-w-lg gap-4 p-4 sm:p-6">
+  <h1 class="fd text-3xl">Uji suara</h1>
+  <p class="mu text-sm">Tekan untuk mendengarkan. Pilihan suara waktu habis diatur di <b>.env</b> (<b>TIMEUP_SOUND</b>, 1 sampai 5), lalu restart server. Sekarang dipakai: <b id="now"></b>.</p>
+  <section class="card sticker grid gap-2 rounded-3xl p-4">
+    <h2 class="fd text-xl">Suara waktu habis</h2>
+    <div id="list" class="grid gap-2"></div>
+  </section>
+  <section class="card sticker grid gap-2 rounded-3xl p-4">
+    <h2 class="fd text-xl">Ketegangan selama bermain</h2>
+    <p class="mu text-sm">Demo 15 detik: dari santai sampai genting, ditutup suara waktu habis yang sedang dipakai.</p>
+    <div class="flex gap-2"><button id="demo" class="btn-go flex-1 py-2 text-lg">Mulai demo</button><button id="stop" class="btn2">Stop</button></div>
+  </section>
+</main>
+<script src="/config.js"></script>
+<script src="js/common.js"></script>
+<script src="js/sfx.js"></script>
+<script>
+const names = ['Gong dramatis', 'Buzzer arena', 'Dentuman sinematik', 'Sirene alarm', 'Drumroll lalu trombon sedih'];
+$('now').textContent = (Math.min(5, Math.max(1, Math.round(+CFG.timeupSound) || 3))) + '. ' + names[Math.min(5, Math.max(1, Math.round(+CFG.timeupSound) || 3)) - 1];
+names.forEach((n, i) => { const b = document.createElement('button'); b.className = 'btn2 w-full py-3 text-left text-base'; b.textContent = (i + 1) + '. ' + n; b.onclick = () => { stop(); SFX.play('timeup' + (i + 1), true) }; $('list').append(b) });
+let timer = 0;
+const stop = () => { clearInterval(timer); timer = 0; SFX.calm() };
+$('demo').onclick = () => { stop(); const t0 = performance.now(); timer = setInterval(() => { const k = (performance.now() - t0) / 15000; if (k >= 1) { stop(); SFX.play('timeup', true) } else SFX.tension(k, true) }, 100) };
+$('stop').onclick = stop;
+</script>
+</body>
+</html>

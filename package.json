@@ -1,0 +1,13 @@
+{
+  "name": "kuis-benar-salah",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Kuis Benar atau Salah dengan gambar soal tersimpan, batas waktu, dan musik latar",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
